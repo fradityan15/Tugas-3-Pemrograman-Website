@@ -1,0 +1,145 @@
+<template id="stock-table-template">
+    <div class="stock-table-root">
+
+    <div class="card">
+        <section>
+            <h2>Stok Bahan Ajar</h2>
+            <div class="action-row">
+                <div class="control-group">
+                    <label>Filter UT Daerah</label>
+                    <select v-model="filters.upbjj">
+                        <option value="">Semua UT</option>
+                        <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">{{ upbjj }}</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Kategori</label>
+                    <select v-model="filters.kategori" :disabled="!filters.upbjj">
+                        <option value="">Semua Kategori</option>
+                        <option v-for="kategori in availableKategori" :key="kategori" :value="kategori">{{ kategori }}</option>
+                    </select>
+                </div>
+                <label><input type="checkbox" v-model="filters.menipis"> Stok Menipis</label>
+                <label><input type="checkbox" v-model="filters.kosong"> Stok Kosong</label>
+                <button class="secondary" @click="resetFilters">Reset Filter</button>
+            </div>
+            <div class="action-row">
+                <div class="control-group sort-group">
+                    <label>Sort</label>
+                    <div class="sort-inline">
+                        <select v-model="sortField">
+                            <option value="judul">Judul</option>
+                            <option value="harga">Harga</option>
+                            <option value="qty">Qty</option>
+                        </select>
+                        <button class="secondary" @click="sortBy(sortField)">Urutkan {{ badgeArrow(sortField) }}</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Kode</th>
+                            <th>Judul</th>
+                            <th>Kategori</th>
+                            <th>UPBJJ</th>
+                            <th>Rak</th>
+                            <th>Harga</th>
+                            <th>Qty</th>
+                            <th>Safety</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(item, index) in sortedStok" :key="item.kode">
+                            <td>{{ item.kode }}</td>
+                            <td>{{ item.judul }}</td>
+                            <td>{{ item.kategori }}</td>
+                            <td>{{ item.upbjj }}</td>
+                            <td>{{ item.lokasiRak }}</td>
+                            <td>{{ formatRupiah(item.harga) }}</td>
+                            <td>{{ formatQty(item.qty) }}</td>
+                            <td>{{ formatQty(item.safety) }}</td>
+                            <td>
+                                <status-badge :status="statusType(item)" :catatan-html="item.catatanHTML"></status-badge>
+                            </td>
+                            <td>
+                                <button class="secondary" @click="prepareEdit(item)">✎ Edit</button>
+                                <button class="secondary" @click="requestDelete(item)">🗑 Hapus</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div id="stock-form" class="card form-card">
+        <h2>Input Tambah Stok Bahan Ajar Baru</h2>
+        <p class="text-muted">Masukkan data stok baru untuk disimpan ke database gudang.</p>
+        <form @submit.prevent="handleSubmit">
+            <div class="form-row two-columns">
+                <div class="form-group">
+                    <label>Kode Mata Kuliah</label>
+                    <input type="text" v-model="formStok.kode" :disabled="editMode" placeholder="Contoh: STSI4209">
+                    <small class="error" v-if="errors.kode">{{ errors.kode }}</small>
+                </div>
+                <div class="form-group">
+                    <label>Nama Mata Kuliah</label>
+                    <input type="text" v-model="formStok.judul" placeholder="Contoh: Pemrograman Berbasis Web">
+                    <small class="error" v-if="errors.judul">{{ errors.judul }}</small>
+                </div>
+                <div class="form-group">
+                    <label>Kategori Mata Kuliah</label>
+                    <select v-model="formStok.kategori">
+                        <option value="">-- Pilih Kategori --</option>
+                        <option v-for="kategori in kategoriList" :key="kategori" :value="kategori">{{ kategori }}</option>
+                    </select>
+                    <small class="error" v-if="errors.kategori">{{ errors.kategori }}</small>
+                </div>
+                <div class="form-group">
+                    <label>UT Daerah</label>
+                    <select v-model="formStok.upbjj">
+                        <option value="">-- Pilih UT-Daerah --</option>
+                        <option v-for="upbjj in upbjjList" :key="upbjj" :value="upbjj">{{ upbjj }}</option>
+                    </select>
+                    <small class="error" v-if="errors.upbjj">{{ errors.upbjj }}</small>
+                </div>
+                <div class="form-group">
+                    <label>Lokasi Rak</label>
+                    <input type="text" v-model="formStok.lokasiRak" placeholder="Contoh: R1-A5">
+                    <small class="error" v-if="errors.lokasiRak">{{ errors.lokasiRak }}</small>
+                </div>
+                <div class="form-group">
+                    <label>Harga</label>
+                    <input type="number" v-model.number="formStok.harga" placeholder="Contoh: 50000">
+                    <small class="error" v-if="errors.harga">{{ errors.harga }}</small>
+                </div>
+                <div class="form-group">
+                    <label>Jumlah Stok</label>
+                    <input type="number" v-model.number="formStok.qty" placeholder="Contoh: 100">
+                    <small class="error" v-if="errors.qty">{{ errors.qty }}</small>
+                </div>
+                <div class="form-group">
+                    <label>Safety Stock</label>
+                    <input type="number" v-model.number="formStok.safety" placeholder="Contoh: 15">
+                    <small class="error" v-if="errors.safety">{{ errors.safety }}</small>
+                </div>
+                <div class="form-group full-width">
+                    <label>Catatan</label>
+                    <textarea rows="3" v-model="formStok.catatanHTML" placeholder="Catatan tambahan"></textarea>
+                    <small class="error" v-if="errors.catatanHTML">{{ errors.catatanHTML }}</small>
+                </div>
+            </div>
+            <div class="form-footer left">
+                <button type="button" class="primary" v-else @click="saveStok">Simpan ke Database Gudang</button>
+                <button type="button" class="secondary" @click="cancelEdit" style="margin-left:12px;">Batal</button>
+                <button type="button" class="secondary" v-if="editMode" @click="updateStok" style="margin-left:12px;">Update</button>
+            </div>
+        </form>
+    </div>
+    </div>
+</template>

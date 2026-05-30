@@ -1,0 +1,59 @@
+<template id="do-tracking-template">
+    <div class="card-grid">
+        <div class="card">
+            <h2>Tracking Delivery Order</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Cari nomor DO atau NIM</label>
+                    <input type="text" v-model="searchQuery" @keydown="onSearchKey" placeholder="Ketik lalu tekan Enter" />
+                </div>
+            </div>
+            <div class="do-list">
+                <div class="do-card" v-for="item in filteredList" :key="item.doNo" :class="{ active: selectedDo && selectedDo.doNo === item.doNo }" @click="pickDo(item)">
+                    <strong>{{ item.doNo }} - {{ item.nama }}</strong>
+                    <span class="small-text">NIM: {{ item.nim }}</span>
+                    <span class="small-text">Status: {{ item.status }}</span>
+                    <span class="small-text">Ekspedisi: {{ item.ekspedisi }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Detail Tracking</h2>
+            <div v-if="selectedDo">
+                <p><strong>DO:</strong> {{ selectedDo.doNo }}</p>
+                <p><strong>Nama:</strong> {{ selectedDo.nama }}</p>
+                <p><strong>NIM:</strong> {{ selectedDo.nim }}</p>
+                <p><strong>Status:</strong> {{ selectedDo.status }}</p>
+                <p><strong>Ekspedisi:</strong> {{ selectedDo.ekspedisi }}</p>
+                <p><strong>Tanggal Kirim:</strong> {{ formatDate(selectedDo.tanggalKirim) }}</p>
+                <p><strong>Paket:</strong> {{ selectedDo.paket }}</p>
+                <p><strong>Total Harga:</strong> {{ formatRupiah(selectedDo.total) }}</p>
+
+                <div class="note-box" v-if="paketDetail">
+                    <strong>Isi paket:</strong>
+                    <ul>
+                        <li v-for="kode in paketDetail.isi" :key="kode">{{ kode }}</li>
+                    </ul>
+                </div>
+
+                <div class="form-group">
+                    <label>Tambah status perjalanan</label>
+                    <textarea rows="3" v-model="newKeterangan" placeholder="Tuliskan keterangan terbaru"></textarea>
+                </div>
+                <button class="primary" @click="addProgress">Tambah Progress</button>
+
+                <h3 style="margin-top:24px;">Riwayat Perjalanan</h3>
+                <ul class="perjalanan-list">
+                    <li v-for="entry in selectedDo.perjalanan" :key="entry.waktu + entry.keterangan">
+                        <strong>{{ formatTime(entry.waktu) }}</strong>
+                        <span>{{ entry.keterangan }}</span>
+                    </li>
+                </ul>
+            </div>
+            <div v-else>
+                <p class="text-muted">Pilih satu DO dari daftar untuk melihat detail tracking.</p>
+            </div>
+        </div>
+    </div>
+</template>

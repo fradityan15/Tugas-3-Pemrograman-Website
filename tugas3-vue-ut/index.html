@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UT Bahan Ajar | Pemesanan & Tracking</title>
+    <link rel="stylesheet" href="./assets/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+</head>
+<body>
+    <div id="template-holder" style="display:none"></div>
+
+    <div id="app" class="app-container">
+        <header class="app-header">
+            <img src="./assets/css/utlogo.png" alt="UT Logo" class="app-logo">
+            <div>
+                <p class="app-label">Universitas Terbuka</p>
+                <h1>Manajemen Stok & Tracking Bahan Ajar</h1>
+            </div>
+        </header>
+
+        <nav class="tab-nav">
+            <button :class="{active: activeTab === 'stok'}" @click="activeTab='stok'">Stok</button>
+            <button :class="{active: activeTab === 'tracking'}" @click="activeTab='tracking'">Tracking</button>
+            <button :class="{active: activeTab === 'order'}" @click="activeTab='order'">Order</button>
+        </nav>
+
+        <section class="page-content">
+            <ba-stock-table
+                v-if="activeTab === 'stok'"
+                :stok="stok"
+                :upbjj-list="upbjjList"
+                :kategori-list="kategoriList"
+                @add-stock="addStock"
+                @update-stock="updateStock"
+                @request-delete-stock="requestDeleteStock"
+            ></ba-stock-table>
+
+            <do-tracking
+                v-if="activeTab === 'tracking'"
+                :tracking-list="tracking"
+                :paket-list="paketList"
+                @update-tracking-status="updateTrackingStatus"
+            ></do-tracking>
+
+            <order-form
+                v-if="activeTab === 'order'"
+                :paket-list="paketList"
+                :pengiriman-list="pengirimanList"
+                :tracking-list="tracking"
+                @create-order="createOrder"
+            ></order-form>
+        </section>
+
+        <app-modal
+            :show="showModal"
+            title="Konfirmasi Hapus"
+            :message="modalMessage"
+            @confirm="confirmDelete"
+            @close="closeModal"
+        ></app-modal>
+    </div>
+
+    <script>
+        window.templatesLoaded = (async function () {
+            const templateNames = [
+                'stock-table.html',
+                'order-form.html',
+                'do-tracking.html',
+                'status-badge.html',
+                'app-modal.html'
+            ];
+            const holder = document.getElementById('template-holder');
+            for (const name of templateNames) {
+                const response = await fetch(`./templates/${name}`);
+                if (!response.ok) {
+                    throw new Error(`Gagal memuat template: ${name}`);
+                }
+                const html = await response.text();
+                const fragment = document.createRange().createContextualFragment(html);
+                holder.appendChild(fragment);
+            }
+        })();
+    </script>
+
+    <script defer src="./js/services/api.js"></script>
+    <script defer src="./js/components/status-badge.js"></script>
+    <script defer src="./js/components/app-modal.js"></script>
+    <script defer src="./js/components/stock-table.js"></script>
+    <script defer src="./js/components/order-form.js"></script>
+    <script defer src="./js/components/do-tracking.js"></script>
+    <script defer src="./js/app.js"></script>
+</body>
+</html>

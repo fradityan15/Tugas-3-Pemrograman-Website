@@ -1,0 +1,68 @@
+<template id="order-form-template">
+    <div class="card">
+        <h2>Form Tambah Delivery Order</h2>
+        <div class="summary-row">
+            <div class="summary-item">
+                <strong>Nomor DO</strong>
+                <span>{{ nextDoNumber }}</span>
+            </div>
+            <div class="summary-item">
+                <strong>Jumlah Paket</strong>
+                <span>{{ paketList.length }} paket tersedia</span>
+            </div>
+            <div class="summary-item">
+                <strong>Status</strong>
+                <span class="badge-pill badge-pill--success">Siap Input</span>
+            </div>
+        </div>
+
+        <form @submit.prevent="submitOrder">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>NIM</label>
+                    <input type="text" v-model="order.nim" placeholder="Masukkan NIM" />
+                </div>
+                <div class="form-group">
+                    <label>Nama</label>
+                    <input type="text" v-model="order.nama" placeholder="Masukkan nama pemesan" />
+                </div>
+                <div class="form-group">
+                    <label>Ekspedisi</label>
+                    <select v-model="order.ekspedisi">
+                        <option v-for="ekspedisi in pengirimanList" :key="ekspedisi.kode" :value="ekspedisi.kode">
+                            {{ ekspedisi.nama }}
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Paket</label>
+                    <select v-model="order.paket">
+                        <option value="">Pilih paket</option>
+                        <option v-for="paket in paketList" :key="paket.kode" :value="paket.kode">
+                            {{ paket.nama }}
+                        </option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Tanggal Kirim</label>
+                    <input type="date" v-model="order.tanggalKirim" />
+                </div>
+                <div class="form-group">
+                    <label>Total Harga</label>
+                    <input type="text" :value="formatRupiah(order.total)" readonly />
+                </div>
+            </div>
+
+            <div class="note-box" v-if="paketDetail">
+                <strong>Isi paket:</strong>
+                <ul>
+                    <li v-for="kode in paketDetail.isi" :key="kode">{{ kode }}</li>
+                </ul>
+            </div>
+
+            <div class="form-footer">
+                <button type="submit" class="primary">Tambah DO</button>
+            </div>
+        </form>
+    </div>
+</template>
